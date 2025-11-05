@@ -1,0 +1,147 @@
+<div class="min-h-screen bg-gray-50 p-8">
+  <div class="max-w-6xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+      <h1 class="text-3xl font-bold mb-2">🎯 Retention Features Demo</h1>
+      <p class="text-gray-600 mb-4">Test all retention enhancement features with one click</p>
+      
+      <% if notice %>
+        <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded mb-4">
+          <%= notice %>
+        </div>
+      <% end %>
+
+      <% if alert %>
+        <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded mb-4">
+          <%= alert %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Quick Setup Buttons -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="font-semibold mb-2 text-sm">Goal Completion</h3>
+        <p class="text-xs text-gray-600 mb-3">Test goal recommendations</p>
+        <%= button_to "Setup", demo_setup_goal_completion_path, 
+            method: :post, 
+            class: "w-full bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 text-sm" %>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="font-semibold mb-2 text-sm">Retention Nudge</h3>
+        <p class="text-xs text-gray-600 mb-3">Test nudge banner</p>
+        <%= button_to "Setup", demo_setup_retention_nudge_path, 
+            method: :post, 
+            class: "w-full bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 text-sm" %>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="font-semibold mb-2 text-sm">Multi-Goal</h3>
+        <p class="text-xs text-gray-600 mb-3">Test progress tracking</p>
+        <%= button_to "Setup", demo_setup_multi_goal_path, 
+            method: :post, 
+            class: "w-full bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 text-sm" %>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="font-semibold mb-2 text-sm">Complete Demo</h3>
+        <p class="text-xs text-gray-600 mb-3">All features at once</p>
+        <%= button_to "Setup", demo_setup_complete_demo_path, 
+            method: :post, 
+            class: "w-full bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 text-sm" %>
+      </div>
+    </div>
+
+    <!-- Current State -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+      <h2 class="text-xl font-bold mb-4">Current State</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div class="bg-gray-50 p-4 rounded">
+          <p class="text-sm font-semibold text-gray-700">Goals</p>
+          <p class="text-2xl font-bold"><%= @goals.count %></p>
+          <p class="text-xs text-gray-600">
+            <%= @goals.count { |g| g.progress_pct >= 100 } %> completed
+          </p>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded">
+          <p class="text-sm font-semibold text-gray-700">Sessions</p>
+          <p class="text-2xl font-bold"><%= @sessions.count %></p>
+          <p class="text-xs text-gray-600">
+            <%= @sessions.count { |s| s.status == 'completed' } %> completed
+          </p>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded">
+          <p class="text-sm font-semibold text-gray-700">Nudge Active</p>
+          <p class="text-2xl font-bold">
+            <%= @should_show_nudge ? '✅' : '❌' %>
+          </p>
+          <p class="text-xs text-gray-600">
+            <%= @should_show_nudge ? 'Showing' : 'Not showing' %>
+          </p>
+        </div>
+      </div>
+
+      <!-- Goals List -->
+      <% if @goals.any? %>
+        <div class="mt-4">
+          <h3 class="font-semibold mb-2">Goals</h3>
+          <div class="space-y-2">
+            <% @goals.each do |goal| %>
+              <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div class="flex-1">
+                  <p class="font-medium"><%= goal.name %></p>
+                  <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                    <div 
+                      class="<%= goal.progress_pct >= 100 ? 'bg-green-500' : 'bg-blue-500' %> h-2 rounded-full transition-all"
+                      style="width: <%= goal.progress_pct %>%"
+                    ></div>
+                  </div>
+                  <p class="text-xs text-gray-600 mt-1"><%= goal.progress_pct %>% complete</p>
+                </div>
+                <% if goal.progress_pct < 100 %>
+                  <%= button_to "Complete", demo_complete_goal_path, 
+                      method: :post,
+                      params: { goal_id: goal.id },
+                      class: "ml-4 bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 text-sm" %>
+                <% else %>
+                  <span class="ml-4 text-green-600 text-sm">✓ Complete</span>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Actions -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+      <h2 class="text-xl font-bold mb-4">Actions</h2>
+      
+      <div class="flex gap-4">
+        <%= link_to "View Dashboard", dashboard_path, 
+            class: "bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600" %>
+        
+        <%= button_to "Reset All Progress", demo_reset_all_path, 
+            method: :post,
+            class: "bg-red-500 text-white px-6 py-2 rounded hover:bg-red-600",
+            data: { confirm: "Are you sure? This will delete all progress." } %>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-6">
+      <h3 class="font-semibold mb-2">📋 How to Use</h3>
+      <ol class="list-decimal list-inside space-y-1 text-sm text-gray-700">
+        <li>Click any "Setup" button to create test data for that feature</li>
+        <li>Click "View Dashboard" to see the feature in action</li>
+        <li>Use "Complete Goal" buttons to manually complete goals</li>
+        <li>Click "Reset All Progress" to start fresh</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+
